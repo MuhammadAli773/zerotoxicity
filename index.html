@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Soft Place to Bloom POP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF5EC;
+    --blush:#F4CFD4;
+    --lavender:#DCD2F0;
+    --babyblue:#CCE3F3;
+    --sage:#B9CDAE;
+    --gold:#E9BE84;
+    --ink:#5B5065;
+    --ink-soft:#8B7F94;
+    --white:#FFFDF9;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Quicksand',sans-serif;
+    background:linear-gradient(160deg,var(--cream) 0%,var(--babyblue) 45%,var(--lavender) 100%);
+    color:var(--ink);
+    overflow-x:hidden;
+    min-height:100vh;
+    cursor:default;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.script{font-family:'Caveat',cursive;font-weight:700;}
+  ::selection{background:var(--blush);color:var(--ink);}
+  /* ---------- ambient background layers ---------- */
+  #bg-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .petal-fall{
+    position:absolute;top:-5%;
+    font-size:1.4rem;
+    opacity:.75;
+    animation:fall linear infinite;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.05));
+  }
+  @keyframes fall{
+    0%{transform:translateY(-10vh) translateX(0) rotate(0deg);}
+    100%{transform:translateY(110vh) translateX(var(--drift,40px)) rotate(360deg);}
+  }
+  .sparkle-cursor{
+    position:fixed;width:8px;height:8px;border-radius:50%;
+    background:radial-gradient(circle,#fff,var(--gold));
+    pointer-events:none;z-index:9999;
+    animation:sparkle-fade .9s ease-out forwards;
+  }
+  @keyframes sparkle-fade{
+    0%{opacity:1;transform:scale(1);}
+    100%{opacity:0;transform:scale(.2) translateY(-14px);}
+  }
+  /* ---------- top petal navigation ---------- */
+  nav#petal-nav{
+    position:fixed;top:0;left:0;right:0;z-index:200;
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:.55rem;
+    padding:.85rem 1rem;
+    background:rgba(255,253,249,.72);
+    backdrop-filter:blur(18px);
+    border-bottom:1px solid rgba(255,255,255,.7);
+    box-shadow:0 4px 20px rgba(150,120,160,.1);
+    transition:transform .5s ease;
+  }
+  nav#petal-nav.hide{transform:translateY(-110%);}
+  .petal-btn{
+    border:none;cursor:pointer;
+    font-family:'Quicksand',sans-serif;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.28rem;
+    width:92px;height:92px;flex-shrink:0;
+    border-radius:14px;
+    background:rgba(255,255,255,.75);
+    border:1px solid rgba(255,255,255,.9);
+    color:var(--ink);
+    box-shadow:0 3px 10px rgba(150,120,160,.14);
+    transition:transform .22s ease, box-shadow .22s ease, background .22s ease, border-color .22s ease;
+  }
+  .petal-btn .p-icon{font-size:1.6rem;line-height:1;}
+  .petal-btn .p-label{
+    font-size:.66rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--ink-soft);text-align:center;line-height:1.15;
+  }
+  .petal-btn:hover{
+    transform:translateY(-4px);
+    box-shadow:0 10px 22px rgba(150,120,160,.28);
+    border-color:var(--gold);
+  }
+  .petal-btn.active{
+    background:linear-gradient(150deg,var(--blush),var(--lavender));
+    border-color:transparent;
+    transform:translateY(-3px);
+    box-shadow:0 8px 22px rgba(150,120,160,.32);
+  }
+  .petal-btn.active .p-label{color:var(--ink);}
+  @media(max-width:700px){
+    .petal-btn{width:76px;height:76px;border-radius:12px;}
+    .petal-btn .p-icon{font-size:1.35rem;}
+    .petal-btn .p-label{font-size:.58rem;}
+  }
+  /* ---------- panels ---------- */
+  .panel{
+    position:relative;z-index:1;
+    min-height:100vh;
+    display:none;
+    padding:9.5rem 1.2rem 4rem;
+    max-width:920px;margin:0 auto;
+    animation:bloom-in .8s ease both;
+  }
+  .panel.active{display:block;}
+  @keyframes bloom-in{
+    0%{opacity:0;transform:translateY(18px) scale(.98);}
+    100%{opacity:1;transform:translateY(0) scale(1);}
+  }
+  .glass{
+    background:rgba(255,253,249,.6);
+    backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.7);
+    border-radius:28px;
+    box-shadow:0 8px 32px rgba(150,120,160,.18);
+    padding:2rem 1.6rem;
+  }
+  .center{text-align:center;}
+  .eyebrow{
+    display:inline-block;font-size:.75rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-soft);
+    background:rgba(255,255,255,.6);padding:.3rem .8rem;border-radius:999px;
+    margin-bottom:.8rem;
+  }
+  h1.title{font-size:clamp(2.4rem,7vw,3.6rem);margin:.2rem 0;line-height:1.1;color:var(--ink);}
+  h2.chapter-title{font-size:clamp(2rem,6vw,2.8rem);margin:.2rem 0 1rem;}
+  p{line-height:1.75;font-size:1.05rem;color:var(--ink);}
+  .soft{color:var(--ink-soft);}
+  .btn{
+    display:inline-block;border:none;cursor:pointer;
+    font-family:'Quicksand',sans-serif;font-weight:700;font-size:1rem;
+    padding:.85rem 1.8rem;border-radius:999px;
+    background:linear-gradient(135deg,var(--blush),var(--gold));
+    color:#5B4030;
+    box-shadow:0 6px 18px rgba(230,180,120,.4);
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .btn:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 10px 24px rgba(230,180,120,.5);}
+  .btn.ghost{background:rgba(255,255,255,.65);color:var(--ink);box-shadow:0 4px 12px rgba(150,120,160,.2);}
+  /* ---------- opening screen ---------- */
+  #opening{
+    position:fixed;inset:0;z-index:500;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#FCE9D9 0%,#F6D3D9 30%,#DCC9EE 65%,#C7DCEF 100%);
+    transition:opacity 1s ease, visibility 1s;
+    overflow:hidden;
+  }
+  #opening.gone{opacity:0;visibility:hidden;pointer-events:none;}
+  .sun{
+    position:absolute;bottom:-120px;left:50%;transform:translateX(-50%);
+    width:340px;height:340px;border-radius:50%;
+    background:radial-gradient(circle,#FFF3D6,#F9CE8A 60%,rgba(249,206,138,0));
+    animation:sunrise 4s ease-out forwards;
+    opacity:.9;
+  }
+  @keyframes sunrise{0%{bottom:-260px;opacity:.3;}100%{bottom:-60px;opacity:.95;}}
+  .open-content{position:relative;z-index:2;text-align:center;padding:1.5rem;max-width:600px;}
+  .open-content .rabbit{font-size:3rem;display:block;margin:0 auto 1rem;animation:hop-in 1.6s ease both;}
+  @keyframes hop-in{
+    0%{transform:translateX(-140px) translateY(0);opacity:0;}
+    50%{transform:translateX(-20px) translateY(-18px);opacity:1;}
+    75%{transform:translateX(0) translateY(0);}
+    100%{transform:translateX(0) translateY(0);}
+  }
+  .open-content h1{
+    font-size:clamp(2.6rem,9vw,4.2rem);color:#6B4A55;margin:.3rem 0;
+    opacity:0;animation:fade-up 1.4s ease .6s forwards;
+  }
+  .open-content p{
+    font-size:1.15rem;color:#6B4A55;margin:0 auto 1.6rem;max-width:480px;
+    opacity:0;animation:fade-up 1.4s ease 1.3s forwards;
+  }
+  .open-content .btn{opacity:0;animation:fade-up 1.4s ease 2s forwards;}
+  @keyframes fade-up{0%{opacity:0;transform:translateY(16px);}100%{opacity:1;transform:translateY(0);}}
+  .butterfly-fly{position:absolute;font-size:1.6rem;animation:fly 12s linear infinite;opacity:.85;}
+  @keyframes fly{
+    0%{transform:translate(-10vw,40vh) rotate(0deg);}
+    25%{transform:translate(30vw,20vh) rotate(10deg);}
+    50%{transform:translate(60vw,45vh) rotate(-8deg);}
+    75%{transform:translate(90vw,15vh) rotate(6deg);}
+    100%{transform:translate(120vw,35vh) rotate(0deg);}
+  }
+  /* ---------- toggles (music/sound) ---------- */
+  #controls{
+    position:fixed;bottom:16px;right:16px;z-index:400;
+    display:flex;gap:.5rem;
+  }
+  .toggle-btn{
+    width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;
+    background:rgba(255,253,249,.75);backdrop-filter:blur(10px);
+    box-shadow:0 4px 14px rgba(150,120,160,.25);
+    font-size:1.2rem;display:flex;align-items:center;justify-content:center;
+    transition:transform .2s ease;
+  }
+  .toggle-btn:hover{transform:scale(1.08);}
+  .toggle-btn.on{background:linear-gradient(135deg,var(--sage),var(--babyblue));}
+  /* ---------- bunny companion ---------- */
+  #bunny-companion{
+    position:fixed;bottom:14px;left:14px;z-index:400;
+    font-size:2.6rem;cursor:pointer;user-select:none;
+    transition:transform .25s ease;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.12));
+  }
+  #bunny-companion:hover{transform:scale(1.15) rotate(-6deg);}
+  #bunny-companion.bounce{animation:bunny-bounce .6s ease;}
+  @keyframes bunny-bounce{
+    0%,100%{transform:translateY(0);}
+    30%{transform:translateY(-20px) rotate(-8deg);}
+    60%{transform:translateY(0) rotate(4deg);}
+  }
+  #bunny-speech{
+    position:fixed;bottom:70px;left:14px;z-index:401;
+    background:var(--white);border-radius:16px;padding:.6rem .9rem;
+    font-size:.85rem;font-weight:600;max-width:200px;
+    box-shadow:0 6px 16px rgba(150,120,160,.25);
+    opacity:0;transform:translateY(8px);transition:all .35s ease;
+    pointer-events:none;
+  }
+  #bunny-speech.show{opacity:1;transform:translateY(0);}
+  /* ---------- affirmation bubbles (Home) ---------- */
+  .bubble-field{position:relative;height:220px;margin:2rem 0;}
+  .aff-bubble{
+    position:absolute;bottom:0;
+    background:rgba(255,255,255,.75);
+    border-radius:999px;padding:.5rem 1rem;font-size:.85rem;font-weight:600;
+    box-shadow:0 4px 12px rgba(150,120,160,.18);
+    animation:float-up 7s ease-in infinite;
+    white-space:nowrap;
+  }
+  @keyframes float-up{
+    0%{transform:translateY(0);opacity:0;}
+    10%{opacity:1;}
+    90%{opacity:1;}
+    100%{transform:translateY(-200px);opacity:0;}
+  }
+  /* ---------- grid / cards ---------- */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem;}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr;}}
+  .flip-card{
+    position:relative;border-radius:22px;padding:1.6rem 1.2rem;cursor:pointer;
+    min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-family:'Caveat',cursive;font-size:1.6rem;font-weight:700;
+    background:linear-gradient(135deg,#4b4457,#6b5a72);color:#fff;
+    box-shadow:0 6px 16px rgba(0,0,0,.15);
+    transition:all .5s cubic-bezier(.2,.9,.3,1.3);
+  }
+  .flip-card.flipped{
+    background:linear-gradient(135deg,var(--sage),var(--babyblue));
+    color:#3d4a3a;
+    transform:scale(1.03);
+    box-shadow:0 8px 20px rgba(150,180,140,.4);
+  }
+  /* ---------- achievements ---------- */
+  .win-list{display:flex;flex-direction:column;gap:.7rem;margin-top:1.4rem;}
+  .win-item{
+    display:flex;align-items:center;gap:.8rem;
+    background:rgba(255,255,255,.65);border-radius:16px;padding:.8rem 1rem;
+    cursor:pointer;transition:all .25s ease;
+  }
+  .win-item.done{background:linear-gradient(135deg,var(--sage),var(--babyblue));}
+  .win-item .check{
+    width:26px;height:26px;border-radius:50%;border:2px solid var(--ink-soft);
+    display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;
+    background:#fff;
+  }
+  .win-item.done .check{background:#fff;border-color:#7a9270;color:#4a6b3f;}
+  .garden-row{display:flex;gap:.4rem;justify-content:center;margin-top:1.6rem;font-size:1.8rem;flex-wrap:wrap;}
+  .garden-row span{opacity:.25;transition:opacity .4s ease, transform .4s ease;}
+  .garden-row span.grown{opacity:1;transform:scale(1.15);}
+  /* ---------- letters ---------- */
+  .envelope-row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.6rem;}
+  .envelope{
+    font-size:2.6rem;cursor:pointer;transition:transform .25s ease;
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,.12));
+  }
+  .envelope:hover{transform:translateY(-6px) scale(1.1);}
+  .letter-paper{
+    margin-top:1.6rem;background:var(--white);border-radius:18px;padding:1.6rem;
+    font-family:'Caveat',cursive;font-size:1.5rem;line-height:1.6;color:#5B4A55;
+    box-shadow:0 8px 20px rgba(150,120,160,.2);
+    display:none;
+  }
+  .letter-paper.show{display:block;animation:bloom-in .6s ease both;}
+  /* ---------- smile box ---------- */
+  #smile-result{
+    margin-top:1.6rem;min-height:90px;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:1.3rem;font-family:'Caveat',cursive;font-weight:700;color:#5B4A55;
+  }
+  /* ---------- timeline ---------- */
+  .timeline{display:flex;flex-direction:column;gap:1.2rem;margin-top:1.6rem;}
+  .tl-step{
+    display:flex;gap:1rem;align-items:flex-start;
+    background:rgba(255,255,255,.55);border-radius:18px;padding:1rem 1.2rem;
+    opacity:.4;transform:translateX(-12px);transition:all .6s ease;
+  }
+  .tl-step.in{opacity:1;transform:translateX(0);}
+  .tl-step .icon{font-size:1.8rem;}
+  /* ---------- night sky ---------- */
+  .night-panel{
+    background:radial-gradient(ellipse at top,#2b2140,#1a1430 70%);
+    border-radius:28px;padding:2.5rem 1.5rem;position:relative;overflow:hidden;min-height:60vh;
+    color:#EDE6F7;
+  }
+  .star-btn{
+    position:absolute;background:none;border:none;cursor:pointer;font-size:1.1rem;color:#FFF3C4;
+    animation:twinkle 2.4s ease-in-out infinite;
+  }
+  @keyframes twinkle{0%,100%{opacity:.5;}50%{opacity:1;}}
+  .firefly{position:absolute;width:6px;height:6px;border-radius:50%;background:#FFEFA1;box-shadow:0 0 8px 3px #FFEFA1;animation:firefly-move 9s ease-in-out infinite;}
+  @keyframes firefly-move{
+    0%,100%{transform:translate(0,0);opacity:.6;}
+    50%{transform:translate(30px,-40px);opacity:1;}
+  }
+  #star-message{margin-top:1rem;min-height:40px;font-family:'Caveat',cursive;font-size:1.3rem;color:#FFEFA1;text-align:center;}
+  /* ---------- mirror (future you) ---------- */
+  .mirror{
+    width:220px;height:280px;margin:1.6rem auto;border-radius:50% 50% 45% 45%/55% 55% 45% 45%;
+    background:linear-gradient(160deg,#fff,#e8ddf3);
+    border:8px solid rgba(255,255,255,.8);
+    box-shadow:0 10px 30px rgba(150,120,160,.3), inset 0 0 40px rgba(220,200,240,.6);
+    display:flex;align-items:center;justify-content:center;font-size:2.4rem;cursor:pointer;
+    transition:all .5s ease;
+  }
+  .mirror.revealed{background:linear-gradient(160deg,#FFF6E8,#FDE3E9,#E3F0FF);}
+  .mirror-text{text-align:center;margin-top:1rem;display:none;}
+  .mirror-text.show{display:block;animation:bloom-in .8s ease both;}
+  footer.credit{text-align:center;padding:2rem 1rem 3rem;color:var(--ink-soft);font-size:.85rem;}
+  @media(prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms !important;animation-iteration-count:1 !important;}
+  }
+</style>
+</head>
+<body>
+<div id="bg-layer"></div>
+<div id="cursor-layer"></div>
+<!-- OPENING SCREEN -->
+<div id="opening">
+  <div class="sun"></div>
+  <div class="open-content">
+    <span class="rabbit">🎀🦋🎀</span>
+    <h1>Welcome home, Siso.</h1>
+    <p class="script" style="font-size:1.4rem;color:#8B5E6B;margin:0 0 .4rem;opacity:0;animation:fade-up 1.4s ease .9s forwards;">aka Arfa — STRONG GURLIE POP 💪🌸</p>
+    <p>This place isn't here to change who you are. It's here to remind you who you've always been.</p>
+    <button class="btn" id="begin-btn">✨ Begin Your Journey</button>
+  </div>
+</div>
+<!-- NAV -->
+<nav id="petal-nav">
+  <button class="petal-btn" data-panel="home"><span class="p-icon">🌸</span><span class="p-label">Arfa Home</span></button>
+  <button class="petal-btn" data-panel="bloom"><span class="p-icon">🦋</span><span class="p-label">siso Bloom</span></button>
+  <button class="petal-btn" data-panel="bunny"><span class="p-icon">🐇</span><span class="p-label">pookie bunny</span></button>
+  <button class="petal-btn" data-panel="peace"><span class="p-icon">🌙</span><span class="p-label">Gurli pop changing</span></button>
+  <button class="petal-btn" data-panel="strong"><span class="p-icon">🌼</span><span class="p-label">Strong Heart</span></button>
+  <button class="petal-btn" data-panel="wins"><span class="p-icon">🌈</span><span class="p-label">Victories</span></button>
+  <button class="petal-btn" data-panel="timeline"><span class="p-icon">📖</span><span class="p-label">ari story</span></button>
+  <button class="petal-btn" data-panel="future"><span class="p-icon">🪞</span><span class="p-label">Future Gurlie pop</span></button>
+  <button class="petal-btn" data-panel="letters"><span class="p-icon">💌</span><span class="p-label">Muslimah inbox</span></button>
+  <button class="petal-btn" data-panel="smile"><span class="p-icon">✨</span><span class="p-label">siso face</span></button>
+</nav>
+<!-- CONTROLS -->
+<div id="controls">
+  <button class="toggle-btn" id="sound-toggle" title="Ambient nature sounds">🔈</button>
+  <button class="toggle-btn" id="music-toggle" title="Calm music">🎵</button>
+</div>
+<!-- BUNNY COMPANION -->
+<div id="bunny-speech"></div>
+<div id="bunny-companion">🐇</div>
+<!-- ================= PANELS ================= -->
+<!-- HOME -->
+<section class="panel" id="home">
+  <div class="glass center">
+    <span class="eyebrow">Chapter 1</span>
+    <h2 class="chapter-title">The Home Garden of No toxic life of ARFAA </h2>
+    <p>Take a breath. Look around. Everything here grows at your pace, not anyone else's.</p>
+  </div>
+  <div class="bubble-field" id="bubble-field"></div>
+  <div class="glass" style="margin-top:1.5rem;">
+    <p class="script" style="font-size:1.4rem;text-align:center;">"You don't need chaos to feel alive. You just need time."</p>
+  </div>
+</section>
+<!-- BLOOM (why leaving toxic people hurts) -->
+<section class="panel" id="bloom">
+  <div class="glass">
+    <span class="eyebrow">Chapter 2</span>
+    <h2 class="chapter-title">Why This Feels So Hard</h2>
+    <p>When you spend a long time around chaos, your brain quietly starts to mistake it for comfort. Silence can feel scary. Peace can feel boring. Kindness can feel unfamiliar — almost suspicious.</p>
+    <p>That doesn't mean you're going backwards. It means your heart is learning a language it was never taught: what safety actually feels like.</p>
+    <p class="soft">🦋 Every butterfly here once had to leave a dark cloud to find the sun. It didn't happen in one flight. It happened one wingbeat at a time.</p>
+    <p style="text-align:center;font-family:'Caveat',cursive;font-size:1.6rem;margin-top:1.2rem;">You are not too sensitive. You are simply becoming someone who feels things clearly again.</p>
+  </div>
+</section>
+<!-- BUNNY -->
+<section class="panel" id="bunny">
+  <div class="glass center">
+    <span class="eyebrow">Chapter 3</span>
+    <h2 class="chapter-title">Your Bunny Friend</h2>
+    <p>Tap the bunny as many times as you like. It always has something gentle to say.</p>
+    <div style="font-size:5rem;margin:1.5rem 0;cursor:pointer;" id="big-bunny">🐇</div>
+    <div id="bunny-reaction" style="min-height:50px;font-family:'Caveat',cursive;font-size:1.5rem;"></div>
+  </div>
+</section>
+<!-- PEACE (toxic vs peace flip cards) -->
+<section class="panel" id="peace">
+  <div class="glass">
+    <span class="eyebrow">Chapter 4</span>
+    <h2 class="chapter-title">Toxic → Peace</h2>
+    <p class="soft">Tap each card and watch it transform.</p>
+    <div class="grid2" id="flip-grid"></div>
+  </div>
+</section>
+<!-- STRONG HEART -->
+<section class="panel" id="strong">
+  <div class="glass center">
+    <span class="eyebrow">Chapter 5</span>
+    <h2 class="chapter-title">Little Reminders</h2>
+    <div id="strong-quote" style="min-height:100px;display:flex;align-items:center;justify-content:center;font-family:'Caveat',cursive;font-size:1.7rem;padding:0 1rem;"></div>
+    <button class="btn ghost" id="new-quote-btn">Another one 🌼</button>
+  </div>
+</section>
+<!-- TINY VICTORIES -->
+<section class="panel" id="wins">
+  <div class="glass">
+    <span class="eyebrow">Chapter 5½</span>
+    <h2 class="chapter-title">Tiny Daily Wins</h2>
+    <p class="soft">Tap what's true for you today. Watch your garden grow.</p>
+    <div class="win-list" id="win-list"></div>
+    <div class="garden-row" id="garden-row"></div>
+  </div>
+</section>
+<!-- STORYBOOK / TIMELINE -->
+<section class="panel" id="timeline">
+  <div class="glass">
+    <span class="eyebrow">Chapter 9</span>
+    <h2 class="chapter-title">Your Bloom Timeline</h2>
+    <p class="soft">Scroll slowly. This is what healing actually looks like.</p>
+    <div class="timeline" id="tl-list"></div>
+  </div>
+  <div class="glass" style="margin-top:1.5rem;">
+    <span class="eyebrow">Chapter 10</span>
+    <h2 class="chapter-title">Night Sky</h2>
+    <div class="night-panel" id="night-panel">
+      <p class="center" style="color:#EDE6F7;">Tap a star.</p>
+      <div id="star-message"></div>
+    </div>
+  </div>
+</section>
+<!-- FUTURE ME -->
+<section class="panel" id="future">
+  <div class="glass center">
+    <span class="eyebrow">Chapter 8</span>
+    <h2 class="chapter-title">Future You</h2>
+    <p>Look into the mirror.</p>
+    <div class="mirror" id="mirror">🪞</div>
+    <div class="mirror-text" id="mirror-text">
+      <p style="font-family:'Caveat',cursive;font-size:1.6rem;">Confident. Healthy. Peaceful.<br>Smiling for no reason at all.<br>Reading books she chose herself.<br>Walking outside with nowhere to prove herself.<br>Laughing with people who are actually kind.<br>Sleeping peacefully, phone face-down.</p>
+      <p style="font-family:'Caveat',cursive;font-size:1.8rem;font-weight:700;">She's waiting for you. Keep walking.</p>
+    </div>
+  </div>
+</section>
+<!-- SECRET LETTERS -->
+<section class="panel" id="letters">
+  <div class="glass center">
+    <span class="eyebrow">Chapter 6</span>
+    <h2 class="chapter-title">Secret Letters</h2>
+    <p class="soft">Pick an envelope.</p>
+    <div class="envelope-row" id="envelope-row"></div>
+    <div class="letter-paper" id="letter-paper"></div>
+  </div>
+</section>
+<!-- SMILE BOX -->
+<section class="panel" id="smile">
+  <div class="glass center">
+    <span class="eyebrow">Chapter 7</span>
+    <h2 class="chapter-title">The Smile Box</h2>
+    <p class="soft">Open it. See what's inside today.</p>
+    <button class="btn" id="smile-btn">🎁 Open the box</button>
+    <div id="smile-result"></div>
+  </div>
+</section>
+<footer class="credit">🌸 made with care, for you 🐇</footer>
+<script>
+(function(){
+  "use strict";
+  /* ---------------- helpers ---------------- */
+  const $ = (sel,ctx=document)=>ctx.querySelector(sel);
+  const $$ = (sel,ctx=document)=>Array.from(ctx.querySelectorAll(sel));
+  const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+  /* ---------------- background petals/leaves drifting ---------------- */
+  const bgLayer = $('#bg-layer');
+  const driftEmojis = ['🌸','🍃','🦋','✨','🌼'];
+  for(let i=0;i<16;i++){
+    const el = document.createElement('span');
+    el.className='petal-fall';
+    el.textContent = pick(driftEmojis);
+    el.style.left = Math.random()*100+'vw';
+    el.style.setProperty('--drift', (Math.random()*120-60)+'px');
+    el.style.animationDuration = (10+Math.random()*14)+'s';
+    el.style.animationDelay = (Math.random()*14)+'s';
+    el.style.fontSize = (1+Math.random()*1.2)+'rem';
+    bgLayer.appendChild(el);
+  }
+  /* ---------------- opening screen ---------------- */
+  const opening = $('#opening');
+  for(let i=0;i<5;i++){
+    const b = document.createElement('span');
+    b.className='butterfly-fly';
+    b.textContent='🦋';
+    b.style.top = (10+Math.random()*50)+'vh';
+    b.style.animationDelay = (i*2.2)+'s';
+    b.style.animationDuration = (10+Math.random()*6)+'s';
+    opening.appendChild(b);
+  }
+  $('#begin-btn').addEventListener('click', ()=>{
+    opening.classList.add('gone');
+    document.body.style.cursor='default';
+  });
+  /* ---------------- cursor sparkles ---------------- */
+  let lastSparkle = 0;
+  document.addEventListener('pointermove', (e)=>{
+    const now = Date.now();
+    if(now - lastSparkle < 70) return;
+    lastSparkle = now;
+    const s = document.createElement('div');
+    s.className='sparkle-cursor';
+    s.style.left = (e.clientX-4)+'px';
+    s.style.top = (e.clientY-4)+'px';
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),900);
+  });
+  /* ---------------- navigation ---------------- */
+  const panels = $$('.panel');
+  const petalBtns = $$('.petal-btn');
+  function showPanel(id){
+    panels.forEach(p=>p.classList.toggle('active', p.id===id));
+    petalBtns.forEach(b=>b.classList.toggle('active', b.dataset.panel===id));
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  petalBtns.forEach(b=> b.addEventListener('click', ()=> showPanel(b.dataset.panel)));
+  showPanel('home');
+  let lastScroll = 0;
+  window.addEventListener('scroll', ()=>{
+    const nav = $('#petal-nav');
+    const cur = window.scrollY;
+    if(cur > lastScroll && cur > 120) nav.classList.add('hide');
+    else nav.classList.remove('hide');
+    lastScroll = cur;
+  });
+  /* ---------------- sound toggles (Web Audio, no external files) ---------------- */
+  let audioCtx = null;
+  let ambientNodes = null, musicNodes = null;
+  function getCtx(){
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    return audioCtx;
+  }
+  function startAmbient(){
+    const ctx = getCtx();
+    const master = ctx.createGain(); master.gain.value=0.05; master.connect(ctx.destination);
+    const bufferSize = 2*ctx.sampleRate;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for(let i=0;i<bufferSize;i++) data[i] = (Math.random()*2-1)*0.5;
+    const noise = ctx.createBufferSource(); noise.buffer=buffer; noise.loop=true;
+    const filter = ctx.createBiquadFilter(); filter.type='bandpass'; filter.frequency.value=800; filter.Q.value=0.6;
+    noise.connect(filter); filter.connect(master);
+    noise.start();
+    ambientNodes = {noise, master};
+  }
+  function stopAmbient(){
+    if(ambientNodes){ ambientNodes.noise.stop(); ambientNodes=null; }
+  }
+  function startMusic(){
+    const ctx = getCtx();
+    const master = ctx.createGain(); master.gain.value=0.04; master.connect(ctx.destination);
+    const notes = [261.6,293.7,329.6,392.0,440.0];
+    let idx=0;
+    const osc = ctx.createOscillator(); osc.type='sine';
+    const gain = ctx.createGain(); gain.gain.value=0;
+    osc.connect(gain); gain.connect(master); osc.start();
+    const interval = setInterval(()=>{
+      const now = ctx.currentTime;
+      osc.frequency.setValueAtTime(pick(notes), now);
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.5, now+0.4);
+      gain.gain.linearRampToValueAtTime(0, now+1.6);
+      idx++;
+    }, 1800);
+    musicNodes = {osc, master, interval};
+  }
+  function stopMusic(){
+    if(musicNodes){ clearInterval(musicNodes.interval); musicNodes.osc.stop(); musicNodes=null; }
+  }
+  const soundBtn = $('#sound-toggle');
+  const musicBtn = $('#music-toggle');
+  soundBtn.addEventListener('click', ()=>{
+    const on = soundBtn.classList.toggle('on');
+    soundBtn.textContent = on ? '🔊' : '🔈';
+    if(on) startAmbient(); else stopAmbient();
+  });
+  musicBtn.addEventListener('click', ()=>{
+    const on = musicBtn.classList.toggle('on');
+    musicBtn.textContent = on ? '🎶' : '🎵';
+    if(on) startMusic(); else stopMusic();
+  });
+  /* ---------------- bunny companion (floating, bottom-left) ---------------- */
+  const bunnyLines = [
+    "I'm proud of you.",
+    "You didn't give up.",
+    "One tiny step is still progress.",
+    "You smiled today. That's enough.",
+    "You're safe here.",
+    "Rest is productive too.",
+    "I brought you a flower 🌸",
+    "Here's a star, just because ⭐"
+  ];
+  const bunnyCompanion = $('#bunny-companion');
+  const bunnySpeech = $('#bunny-speech');
+  let bunnyClicks = 0;
+  function bunnySay(text){
+    bunnySpeech.textContent = text;
+    bunnySpeech.classList.add('show');
+    clearTimeout(bunnySpeech._t);
+    bunnySpeech._t = setTimeout(()=>bunnySpeech.classList.remove('show'), 3200);
+  }
+  bunnyCompanion.addEventListener('click', ()=>{
+    bunnyClicks++;
+    bunnyCompanion.classList.remove('bounce'); void bunnyCompanion.offsetWidth; bunnyCompanion.classList.add('bounce');
+    if(bunnyClicks % 5 === 0){
+      bunnyCompanion.textContent = '💃🐇';
+      bunnySay("Easter egg! I'm dancing just for you!");
+      setTimeout(()=>bunnyCompanion.textContent='🐇', 1600);
+    } else {
+      bunnySay(pick(bunnyLines));
+    }
+  });
+  setTimeout(function idle(){
+    if(Math.random()<0.5) bunnySay(pick(bunnyLines));
+    setTimeout(idle, 25000 + Math.random()*15000);
+  }, 20000);
+  /* ---------------- HOME: floating affirmation bubbles ---------------- */
+  const affirmations = ["You are safe.","You deserve peace.","Healing is not weakness.","You don't need chaos to feel alive.","You are enough, exactly as you are.","Slow progress is still progress."];
+  const bubbleField = $('#bubble-field');
+  function spawnBubble(){
+    const b = document.createElement('div');
+    b.className='aff-bubble';
+    b.textContent = '🌷 '+pick(affirmations);
+    b.style.left = (5+Math.random()*70)+'%';
+    b.style.animationDuration = (6+Math.random()*3)+'s';
+    bubbleField.appendChild(b);
+    setTimeout(()=>b.remove(), 9000);
+  }
+  setInterval(spawnBubble, 1800);
+  spawnBubble();
+  /* ---------------- BUNNY chapter reactions ---------------- */
+  const bigBunny = $('#big-bunny');
+  const bunnyReaction = $('#bunny-reaction');
+  const bunnyMoods = [
+    {emoji:'🐇✨', text:'*happy hop!*'},
+    {emoji:'🐇💤', text:'*curls up for a nap*'},
+    {emoji:'🐇👋', text:'*waves hello*'},
+    {emoji:'🐇💃', text:'*little dance*'},
+    {emoji:'🙈', text:'*hides shyly, then peeks out*'},
+    {emoji:'🐇🌸', text:'brought you a flower'},
+    {emoji:'🐇🍪', text:'brought you a cookie'},
+    {emoji:'🐇⭐', text:'brought you a star'},
+    {emoji:'🐇', text:'"proud of you."'},
+    {emoji:'🐇', text:'"You didn\'t give up."'},
+    {emoji:'🐇', text:'"One tiny step is still progress."'},
+    {emoji:'🐇', text:'"You smiled today. That\'s enough."'}
+  ];
+  bigBunny.addEventListener('click', ()=>{
+    const m = pick(bunnyMoods);
+    bigBunny.textContent = m.emoji;
+    bunnyReaction.textContent = m.text;
+    bigBunny.style.transform='scale(1.2)';
+    setTimeout(()=>bigBunny.style.transform='scale(1)', 250);
+    setTimeout(()=>{ bigBunny.textContent='🐇'; }, 1800);
+  });
+  /* ---------------- PEACE: flip cards ---------------- */
+  const pairs = [
+    ['Chaos','Peace'], ['Validation','Self Love'], ['Fear','Courage'],
+    ['Overthinking','Trust'], ['Being Used','Being Valued'], ['Drama','Calm']
+  ];
+  const flipGrid = $('#flip-grid');
+  pairs.forEach(([from,to])=>{
+    const card = document.createElement('div');
+    card.className='flip-card';
+    card.textContent = from;
+    card.addEventListener('click', ()=>{
+      card.classList.toggle('flipped');
+      card.textContent = card.classList.contains('flipped') ? to : from;
+    });
+    flipGrid.appendChild(card);
+  });
+  /* ---------------- STRONG HEART: quotes ---------------- */
+  const quotes = [
+    "I'm choosing peace.","I deserve kindness.","My worth isn't measured by attention.",
+    "I don't need toxic people to feel important.","Healing feels unfamiliar because it's new.",
+    "I am growing.","I am enough.","My future is brighter than my past.","Slow progress is still progress."
+  ];
+  const strongQuote = $('#strong-quote');
+  function newQuote(){ strongQuote.textContent = '"'+pick(quotes)+'"'; }
+  newQuote();
+  $('#new-quote-btn').addEventListener('click', newQuote);
+  /* ---------------- TINY VICTORIES ---------------- */
+  const winsData = [
+    {icon:'🌸',label:'Drank water'},
+    {icon:'🐇',label:'Went outside'},
+    {icon:'🦋',label:"Didn't reply to toxic people"},
+    {icon:'🌙',label:'Slept early'},
+    {icon:'📖',label:'Read something positive'},
+    {icon:'🌼',label:'Smiled today'}
+  ];
+  const winState = new Array(winsData.length).fill(false);
+  const winList = $('#win-list');
+  const gardenRow = $('#garden-row');
+  const gardenEmojis = ['🌱','🌿','🍃','🌸','🌷','🦋'];
+  function renderGarden(){
+    gardenRow.innerHTML='';
+    gardenEmojis.forEach((e,i)=>{
+      const span = document.createElement('span');
+      span.textContent = e;
+      if(winState[i]) span.classList.add('grown');
+      gardenRow.appendChild(span);
+    });
+  }
+  winsData.forEach((w,i)=>{
+    const item = document.createElement('div');
+    item.className='win-item';
+    item.innerHTML = `<div class="check">${w.icon}</div><div>${w.label}</div>`;
+    item.addEventListener('click', ()=>{
+      winState[i] = !winState[i];
+      item.classList.toggle('done', winState[i]);
+      renderGarden();
+    });
+    winList.appendChild(item);
+  });
+  renderGarden();
+  /* ---------------- STORYBOOK: timeline reveal ---------------- */
+  const tlSteps = [
+    {icon:'🌱',t:'Seed', d:'The decision to want something different — even before you know how.'},
+    {icon:'🌿',t:'Tiny Sprout', d:'Small boundaries. Small no\'s. Nobody notices yet but you.'},
+    {icon:'🍃',t:'Leaves', d:'You start to feel steadier. Some days still shake — that\'s okay.'},
+    {icon:'🌸',t:'Bud', d:'Peace starts to feel less strange. You catch yourself smiling for no reason.'},
+    {icon:'🌷',t:'Flower', d:'You recognize yourself again. The version that was always in there.'},
+    {icon:'🦋',t:'Butterfly', d:'You fly toward people and places that feel like sunlight.'}
+  ];
+  const tlList = $('#tl-list');
+  tlSteps.forEach(s=>{
+    const div = document.createElement('div');
+    div.className='tl-step';
+    div.innerHTML = `<div class="icon">${s.icon}</div><div><h3 style="margin:.1rem 0;font-size:1.4rem;">${s.t}</h3><p style="margin:0;font-size:.95rem;">${s.d}</p></div>`;
+    tlList.appendChild(div);
+  });
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+  }, {threshold:.3});
+  $$('.tl-step').forEach(el=>io.observe(el));
+  /* ---------------- NIGHT SKY ---------------- */
+  const nightPanel = $('#night-panel');
+  const starMessages = [
+    "You are further along than you think.",
+    "Rest here. No one needs anything from you right now.",
+    "The quiet isn't empty. It's healing.",
+    "You are allowed to outgrow what hurt you.",
+    "Somewhere, tomorrow-you is grateful for today-you.",
+    "You don't have to have it figured out tonight."
+  ];
+  for(let i=0;i<22;i++){
+    const star = document.createElement('button');
+    star.className='star-btn';
+    star.textContent='✦';
+    star.style.left = (Math.random()*92)+'%';
+    star.style.top = (10+Math.random()*70)+'%';
+    star.style.animationDelay = (Math.random()*2)+'s';
+    star.addEventListener('click', ()=>{
+      $('#star-message').textContent = pick(starMessages);
+    });
+    nightPanel.appendChild(star);
+  }
+  for(let i=0;i<6;i++){
+    const fly = document.createElement('div');
+    fly.className='firefly';
+    fly.style.left = (Math.random()*90)+'%';
+    fly.style.top = (30+Math.random()*50)+'%';
+    fly.style.animationDelay = (Math.random()*4)+'s';
+    nightPanel.appendChild(fly);
+  }
+  /* ---------------- FUTURE ME: mirror ---------------- */
+  const mirror = $('#mirror');
+  mirror.addEventListener('click', ()=>{
+    mirror.classList.add('revealed');
+    mirror.textContent='🌸';
+    $('#mirror-text').classList.add('show');
+  });
+  /* ---------------- SECRET LETTERS ---------------- */
+  const letterTexts = [
+    "I'm proud of how hard you're trying.",
+    "You survived days you thought you couldn't.",
+    "You are becoming someone you'll thank later.",
+    "There is nothing wrong with choosing peace.",
+    "You are not behind. You are exactly on time for your own life.",
+    "The version of you that stayed soft through all of this? Rare. Precious.",
+    "You keep showing up for yourself. That's the whole secret."
+  ];
+  const envelopeRow = $('#envelope-row');
+  const letterPaper = $('#letter-paper');
+  for(let i=0;i<5;i++){
+    const env = document.createElement('div');
+    env.className='envelope';
+    env.textContent='💌';
+    env.addEventListener('click', ()=>{
+      letterPaper.textContent = '"'+pick(letterTexts)+'"';
+      letterPaper.classList.remove('show'); void letterPaper.offsetWidth;
+      letterPaper.classList.add('show');
+    });
+    envelopeRow.appendChild(env);
+  }
+  /* ---------------- SMILE BOX ---------------- */
+  const smileSurprises = [
+    "🐇 A tiny rabbit just did a happy hop for no reason.",
+    "🦋 Fun fact: butterflies taste with their feet.",
+    "😄 Compliment: your presence makes rooms softer.",
+    "🍪 Here's a cookie. No, you can't see it. Just trust it's there.",
+    "🌈 Cozy quote: 'You are the sky. Everything else is just weather.'",
+    "🐇 Rabbit reaction: *flops over dramatically, then wags nose happily*",
+    "✨ Wholesome fact: your favorite song is someone else's favorite song too, right now.",
+    "🌸 Tiny joke: why did the flower stop arguing? It decided to bloom where it was planted instead.",
+    "🦋 You have survived 100% of your hardest days so far. Undefeated."
+  ];
+  $('#smile-btn').addEventListener('click', ()=>{
+    $('#smile-result').textContent = pick(smileSurprises);
+  });
+  /* ---------------- easter eggs ---------------- */
+  let butterflyBg;
+})();
+</script>
+</body>
+</html>
